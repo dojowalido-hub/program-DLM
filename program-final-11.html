@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>البروغرام الأسبوعي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090f; --card:#0d1117; --border:#161d2b; --border2:#1e2a3a;
+  --accent:#00e5ff; --green:#00ff88; --orange:#ff6b35;
+  --purple:#c084fc; --yellow:#fbbf24; --red:#f87171;
+  --text:#e2e8f0; --muted:#64748b; --muted2:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 70% 40% at 15% 0%,rgba(0,229,255,0.05) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 35% at 85% 100%,rgba(192,132,252,0.04) 0%,transparent 60%);
+  pointer-events:none;z-index:0;}
+.wrap{max-width:860px;margin:0 auto;padding:20px 12px 60px;position:relative;z-index:1;}
+
+/* TOAST */
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-60px);
+  background:rgba(0,229,255,0.12);border:1px solid rgba(0,229,255,0.3);color:var(--accent);
+  padding:8px 20px;border-radius:30px;font-size:13px;font-weight:700;z-index:999;
+  transition:transform 0.3s ease;box-shadow:0 4px 20px rgba(0,229,255,0.15);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* TABS */
+.tabs{display:flex;gap:5px;margin-bottom:20px;flex-wrap:wrap;
+  background:rgba(13,17,23,0.8);border:1px solid var(--border2);border-radius:12px;padding:5px;}
+.tab{flex:1;min-width:70px;padding:8px 4px;border-radius:9px;border:none;
+  background:transparent;color:var(--muted);font-family:'Cairo',sans-serif;
+  font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;text-align:center;}
+.tab:hover{color:var(--accent);}
+.tab.active{background:rgba(0,229,255,0.1);color:var(--accent);outline:1px solid rgba(0,229,255,0.3);}
+
+/* PAGES */
+.page{display:none;animation:fadeUp 0.3s ease;}
+.page.active{display:block;}
+
+/* PAGE HEADER */
+.ph{text-align:center;margin-bottom:20px;}
+.ph .badge{display:inline-block;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);
+  color:var(--accent);padding:3px 14px;border-radius:20px;font-size:11px;font-weight:700;
+  margin-bottom:8px;letter-spacing:1px;}
+.ph h1{font-size:clamp(20px,5vw,30px);font-weight:900;line-height:1.2;}
+.ph h1 span{color:var(--accent);}
+.ph p{color:var(--muted);font-size:12px;margin-top:5px;}
+
+/* GOAL BOX */
+.goal-box{background:linear-gradient(135deg,rgba(0,255,136,0.06),rgba(0,229,255,0.03));
+  border:1px solid rgba(0,255,136,0.18);border-radius:12px;padding:12px 16px;
+  margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.goal-icon{font-size:22px;flex-shrink:0;}
+.goal-text h3{font-size:12px;font-weight:700;color:var(--green);margin-bottom:2px;}
+.goal-text p{font-size:11px;color:var(--muted);}
+.goal-text strong{color:var(--text);}
+
+/* PROGRESS BAR */
+.prog-box{background:var(--card);border:1px solid var(--border2);border-radius:12px;
+  padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;}
+.prog-week{text-align:center;min-width:50px;}
+.prog-week span{font-size:10px;color:var(--muted);display:block;}
+.prog-week strong{font-size:24px;font-weight:900;color:var(--accent);}
+.prog-right{flex:1;}
+.prog-right label{font-size:11px;color:var(--muted2);display:block;margin-bottom:5px;}
+.bar-track{height:6px;background:var(--border2);border-radius:10px;overflow:hidden;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:10px;transition:width 0.7s ease;width:0%;}
+
+/* STATS GRID */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.stat{background:var(--card);border:1px solid var(--border2);border-radius:11px;
+  padding:12px 8px;text-align:center;cursor:pointer;transition:transform 0.2s;position:relative;overflow:hidden;}
+.stat:hover{transform:translateY(-2px);}
+.stat::after{content:'';position:absolute;top:-15px;right:-15px;width:50px;height:50px;
+  border-radius:50%;filter:blur(20px);opacity:0.2;}
+.stat.s1::after{background:var(--green);}
+.stat.s2::after{background:var(--orange);}
+.stat.s3::after{background:var(--purple);}
+.stat-n{font-size:26px;font-weight:900;display:block;margin-bottom:2px;}
+.stat.s1 .stat-n{color:var(--green);}
+.stat.s2 .stat-n{color:var(--orange);}
+.stat.s3 .stat-n{color:var(--purple);}
+.stat-l{font-size:10px;color:var(--muted);}
+.stat-hint{font-size:9px;color:var(--border2);margin-top:2px;}
+
+/* SEC TITLE */
+.sec{font-size:13px;font-weight:700;color:var(--muted2);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:1px;background:var(--border2);}
+
+/* DAYS */
+.days{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.day-card{background:var(--card);border:1px solid var(--border2);border-radius:12px;overflow:hidden;transition:border-color 0.2s;}
+.day-card.special-sat{border-color:rgba(251,191,36,0.2);}
+.day-card.special-sun{border-color:rgba(0,255,136,0.2);}
+.day-card.special-fri{border-color:rgba(255,107,53,0.18);}
+.day-head{padding:10px 14px;border-bottom:1px solid transparent;
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.day-card.open .day-head{border-bottom-color:var(--border2);}
+.day-head-right{display:flex;align-items:center;gap:10px;}
+.day-name{font-weight:900;font-size:14px;}
+.day-sub{font-size:11px;color:var(--muted);}
+.day-done-count{font-size:10px;color:var(--green);}
+.dbadge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.db-sat{background:rgba(251,191,36,0.12);color:var(--yellow);}
+.db-sun{background:rgba(0,255,136,0.12);color:var(--green);}
+.db-mon{background:rgba(0,229,255,0.1);color:var(--accent);}
+.db-fri{background:rgba(255,107,53,0.12);color:var(--orange);}
+.day-toggle{font-size:10px;color:var(--muted);transition:transform 0.2s;display:inline-block;}
+.day-card.open .day-toggle{transform:rotate(180deg);}
+.day-body{display:none;padding:10px 14px;flex-direction:column;gap:6px;}
+.day-card.open .day-body{display:flex;}
+
+/* TASKS */
+.task{display:flex;align-items:flex-start;gap:9px;cursor:pointer;
+  padding:5px 6px;border-radius:7px;transition:background 0.15s;}
+.task:hover{background:rgba(255,255,255,0.03);}
+.t-check{width:17px;height:17px;border:2px solid var(--border2);border-radius:5px;
+  flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.task.done .t-check{background:var(--green);border-color:var(--green);}
+.task.done .t-check::after{content:'✓';font-size:10px;color:#000;font-weight:900;}
+.task.done .t-txt{text-decoration:line-through;color:var(--muted);}
+.t-txt{font-size:12px;line-height:1.5;}
+.t-time{font-size:10px;color:var(--muted);display:block;margin-top:1px;}
+.t-tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;margin-left:5px;}
+.tag-auto{background:rgba(0,229,255,0.1);color:var(--accent);}
+.tag-imp{background:rgba(255,107,53,0.12);color:var(--orange);}
+
+/* CALCULATOR */
+.calc-card{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:16px;margin-bottom:16px;}
+.calc-card h3{font-size:13px;font-weight:700;margin-bottom:14px;color:var(--accent);}
+.calc-packs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.calc-pack{border:2px solid var(--border2);border-radius:10px;padding:12px 8px;
+  text-align:center;cursor:pointer;transition:all 0.2s;}
+.calc-pack:hover{border-color:var(--accent);box-shadow:0 0 14px rgba(0,229,255,0.2);}
+.cp-price{font-size:22px;font-weight:900;color:var(--accent);display:block;}
+.cp-name{font-size:10px;color:var(--muted);margin-top:2px;margin-bottom:7px;}
+.cp-add{background:rgba(0,229,255,0.1);border:none;color:var(--accent);
+  font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;
+  padding:5px 0;border-radius:6px;cursor:pointer;width:100%;transition:background 0.2s;}
+.cp-add:hover{background:rgba(0,229,255,0.2);}
+.calc-result{background:linear-gradient(135deg,rgba(0,255,136,0.06),rgba(0,229,255,0.03));
+  border:1px solid rgba(0,255,136,0.15);border-radius:10px;padding:14px;}
+.calc-result h4{font-size:11px;color:var(--muted);margin-bottom:12px;}
+.cb-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;}
+.cb-label span:first-child{color:var(--muted2);}
+.cb-track{height:9px;background:var(--border2);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.cb-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--green),var(--accent));transition:width 0.7s ease;}
+.calc-total{display:flex;justify-content:space-between;align-items:flex-end;
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--border2);}
+.earned-amount{font-size:22px;font-weight:900;color:var(--green);}
+.remaining-lbl{font-size:10px;color:var(--muted);margin-bottom:2px;}
+.remaining-amount{font-size:14px;color:var(--orange);font-weight:700;text-align:left;}
+.calc-history{margin-top:10px;display:flex;flex-direction:column;gap:4px;max-height:130px;overflow-y:auto;}
+.hist-item{display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;padding:4px 8px;background:rgba(255,255,255,0.02);border-radius:5px;}
+.hi-price{color:var(--green);font-weight:700;}
+.hist-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px;}
+.hist-del:hover{color:var(--red);}
+.calc-reset{background:transparent;border:1px solid var(--border2);color:var(--muted);
+  padding:6px 14px;border-radius:7px;font-family:'Cairo',sans-serif;
+  font-size:11px;cursor:pointer;margin-top:10px;transition:all 0.2s;}
+.calc-reset:hover{border-color:var(--red);color:var(--red);}
+
+/* SYSTEM */
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+@media(max-width:560px){.sys-grid{grid-template-columns:1fr;}}
+.sys-card{background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:14px;}
+.sys-card h3{font-size:13px;font-weight:700;margin-bottom:10px;}
+.sys-card ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.sys-card ul li{font-size:11px;color:var(--muted2);display:flex;align-items:flex-start;gap:7px;line-height:1.5;}
+.sys-card ul li::before{content:'→';color:var(--accent);flex-shrink:0;font-weight:700;}
+.flow-card{background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:16px;margin-bottom:12px;}
+.flow-card h3{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:14px;}
+.flow-steps{display:flex;flex-direction:column;}
+.fs{display:flex;gap:12px;position:relative;}
+.fs:not(:last-child)::before{content:'';position:absolute;right:14px;top:28px;bottom:0;
+  width:2px;background:var(--border2);}
+.fs-num{width:28px;height:28px;border-radius:50%;background:rgba(0,229,255,0.08);
+  border:1px solid rgba(0,229,255,0.2);color:var(--accent);font-size:12px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;}
+.fs-body{padding-bottom:16px;flex:1;}
+.fs-body strong{font-size:12px;font-weight:700;display:block;margin-bottom:3px;}
+.fs-body p{font-size:11px;color:var(--muted);}
+.msg-box{background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.12);
+  border-radius:7px;padding:9px 12px;margin-top:6px;font-size:11px;
+  color:var(--muted2);line-height:1.7;white-space:pre-line;}
+
+/* PACKS */
+.packs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:18px;}
+.pack-card{background:var(--card);border:1px solid var(--border2);border-radius:12px;
+  overflow:hidden;transition:transform 0.2s;}
+.pack-card:hover{transform:translateY(-3px);}
+.pack-card.pop{border-color:rgba(0,229,255,0.35);
+  box-shadow:0 0 0 1px rgba(0,229,255,0.08),0 8px 25px rgba(0,229,255,0.06);}
+.pack-top{padding:14px 16px;border-bottom:1px solid var(--border2);position:relative;}
+.pop-badge{position:absolute;top:10px;left:10px;background:var(--accent);color:#000;
+  font-size:9px;font-weight:900;padding:2px 7px;border-radius:20px;}
+.pack-price{font-size:28px;font-weight:900;color:var(--accent);display:block;}
+.pack-price span{font-size:12px;color:var(--muted);font-weight:600;}
+.pack-name{font-size:12px;color:var(--muted2);margin-top:2px;}
+.pack-feats{padding:12px 16px;display:flex;flex-direction:column;gap:7px;}
+.feat{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted2);}
+.feat::before{content:'✅';font-size:10px;}
+
+/* GIVEAWAY */
+.gw-hero{background:linear-gradient(135deg,rgba(255,107,53,0.08),rgba(251,191,36,0.04));
+  border:1px solid rgba(255,107,53,0.2);border-radius:12px;padding:18px;
+  text-align:center;margin-bottom:16px;}
+.gw-amount{font-size:50px;font-weight:900;color:var(--orange);line-height:1;}
+.gw-amount span{font-size:18px;}
+.gw-hero p{color:var(--muted);font-size:12px;margin-top:5px;}
+.gw-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:16px;}
+.gw-step{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:12px;text-align:center;}
+.gw-n{font-size:22px;font-weight:900;color:var(--orange);display:block;margin-bottom:3px;}
+.gw-t{font-size:11px;color:var(--muted2);}
+.story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+@media(max-width:460px){.story-grid{grid-template-columns:1fr;}}
+.story-card{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:13px;}
+.s-num{font-size:20px;display:block;margin-bottom:6px;}
+.s-title{font-size:12px;font-weight:700;margin-bottom:3px;}
+.s-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.s-time{font-size:10px;color:var(--accent);font-weight:700;margin-top:5px;display:block;}
+
+/* RESET BTN */
+.reset-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);
+  padding:9px 22px;border-radius:8px;font-family:'Cairo',sans-serif;
+  font-size:12px;cursor:pointer;transition:all 0.2s;display:block;margin:0 auto 10px;}
+.reset-btn:hover{border-color:var(--orange);color:var(--orange);}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);
+  z-index:500;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:14px;
+  padding:24px;min-width:240px;text-align:center;}
+.modal p{font-size:13px;color:var(--muted2);margin-bottom:12px;}
+.modal input{background:var(--bg);border:1px solid var(--border2);color:var(--text);
+  padding:8px 14px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:16px;
+  font-weight:700;text-align:center;width:100%;margin-bottom:12px;}
+.modal-btns{display:flex;gap:8px;}
+.btn-cancel{flex:1;background:transparent;border:1px solid var(--border2);
+  color:var(--muted);padding:8px;border-radius:8px;font-family:'Cairo',sans-serif;
+  cursor:pointer;font-size:12px;}
+.btn-save{flex:1;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);
+  color:var(--accent);padding:8px;border-radius:8px;font-family:'Cairo',sans-serif;
+  cursor:pointer;font-size:12px;font-weight:700;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.calc-packs{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <p id="modalLabel"></p>
+    <input type="number" id="modalInput" min="0" />
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      <button class="btn-save" onclick="confirmModal()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- TABS -->
+  <div style="text-align:center;margin-bottom:18px;">
+    <div style="display:inline-block;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);
+      color:var(--accent);padding:3px 14px;border-radius:20px;font-size:11px;font-weight:700;
+      letter-spacing:1px;margin-bottom:8px;">🤖 روبوت أسبوعي</div>
+    <h1 style="font-size:clamp(20px,5vw,30px);font-weight:900;line-height:1.2;">
+      البروغرام <span style="color:var(--accent)">الكامل</span>
+    </h1>
+    <p style="color:var(--muted);font-size:12px;margin-top:4px;">السبت تكتب — الأحد تنتج — الباقي تلقائي ✅</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('week')">📅 البروغرام</button>
+    <button class="tab" onclick="showPage('calc')">💰 الحاسبة</button>
+    <button class="tab" onclick="showPage('stats')">📊 الإحصائيات</button>
+    <button class="tab" onclick="showPage('system')">🤖 النظام</button>
+    <button class="tab" onclick="showPage('packs')">📦 الباكات</button>
+    <button class="tab" onclick="showPage('giveaway')">🎁 Giveaway</button>
+  </div>
+
+  <!-- ═══ PAGE: WEEK ═══ -->
+  <div class="page active" id="page-week">
+
+    <div class="goal-box">
+      <div class="goal-icon">🎯</div>
+      <div class="goal-text">
+        <h3>الهدف النهائي: الخروج من الخدمة</h3>
+        <p>خاصك <strong>100,000 درهم</strong> — كل درهم كيقربك للحرية 🔥</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat s1" onclick="openModal('videos','كم فيديو نشرت؟')">
+        <span class="stat-n" id="s-videos">0</span>
+        <span class="stat-l">فيديو منشور</span>
+        <div class="stat-hint">اضغط للتعديل</div>
+      </div>
+      <div class="stat s2" onclick="openModal('packs','كم باك بعت؟')">
+        <span class="stat-n" id="s-packs">0</span>
+        <span class="stat-l">باك مباع</span>
+        <div class="stat-hint">اضغط للتعديل</div>
+      </div>
+      <div class="stat s3" onclick="openModal('followers','كم متابع جديد؟')">
+        <span class="stat-n" id="s-followers">0</span>
+        <span class="stat-l">متابع جديد</span>
+        <div class="stat-hint">اضغط للتعديل</div>
+      </div>
+    </div>
+
+    <div class="prog-box">
+      <div class="prog-week">
+        <span>الأسبوع</span>
+        <strong id="weekNum">1</strong>
+      </div>
+      <div class="prog-right">
+        <label id="progLabel">المهام: 0 / 0</label>
+        <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      </div>
+    </div>
+
+    <div class="sec">📆 الأسبوع يوم ورة يوم</div>
+    <div class="days" id="daysContainer">
+
+      <!-- SATURDAY -->
+      <div class="day-card special-sat" id="day-sat">
+        <div class="day-head" onclick="toggleDay('day-sat')">
+          <div class="day-head-right">
+            <span class="day-name">السبت</span>
+            <span class="day-sub">من 6 مساء</span>
+            <span class="day-done-count" id="cnt-sat"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dbadge db-sat">✍️ سكريبت</span>
+            <span class="day-toggle">▼</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="task" id="t-sat1" onclick="toggleTask('sat1')">
+            <div class="t-check"></div><div>
+              <div class="t-txt">كتابة سكريبت 7 فيديوهات مع AI</div>
+              <span class="t-time">⏱ 6 مساء → 7:30 مساء</span>
+            </div>
+          </div>
+          <div class="task" id="t-sat2" onclick="toggleTask('sat2')">
+            <div class="t-check"></div><div>
+              <div class="t-txt">مراجعة + تعديل السكريبتات</div>
+              <span class="t-time">⏱ 15 دقيقة</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUNDAY -->
+      <div class="day-card special-sun" id="day-sun">
+        <div class="day-head" onclick="toggleDay('day-sun')">
+          <div class="day-head-right">
+            <span class="day-name">الأحد</span>
+            <span class="day-sub">يوم الإنتاج</span>
+            <span class="day-done-count" id="cnt-sun"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dbadge db-sun">🎬 إنتاج</span>
+            <span class="day-toggle">▼</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="task" id="t-sun1" onclick="toggleTask('sun1')">
+            <div class="t-check"></div><div>
+              <div class="t-txt">تصوير 7 فيديوهات</div>
+              <span class="t-time">المهمة الأولى ديال اليوم</span>
+            </div>
+          </div>
+          <div class="task" id="t-sun2" onclick="toggleTask('sun2')">
+            <div class="t-check"></div><div>
+              <div class="t-txt">مونتاج أول فيديو</div>
+              <span class="t-time">⏱ 30 دقيقة</span>
+            </div>
+          </div>
+          <div class="task" id="t-sun3" onclick="toggleTask('sun3')">
+            <div class="t-check"></div><div>
+              <div class="t-txt"><span class="t-tag tag-auto">تلقائي</span>جدولة كل الأسبوع على Buffer</div>
+              <span class="t-time">12 ظهراً أو 8 ليلاً</span>
+            </div>
+          </div>
+          <div class="task" id="t-sun4" onclick="toggleTask('sun4')">
+            <div class="t-check"></div><div>
+              <div class="t-txt">3 ستوريات اليوم</div>
+              <span class="t-time">⏱ 6 دقيقة فقط</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MON → THU (نفس المهام) -->
+      <div class="day-card" id="day-mon">
+        <div class="day-head" onclick="toggleDay('day-mon')">
+          <div class="day-head-right">
+            <span class="day-name">الاثنين</span><span class="day-sub">بعد 8 ليلاً</span>
+            <span class="day-done-count" id="cnt-mon"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dbadge db-mon">~1h</span><span class="day-toggle">▼</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="task" id="t-mon1" onclick="toggleTask('mon1')"><div class="t-check"></div><div><div class="t-txt">مونتاج فيديو واحد</div><span class="t-time">⏱ 30 دقيقة</span></div></div>
+          <div class="task" id="t-mon2" onclick="toggleTask('mon2')"><div class="t-check"></div><div><div class="t-txt">رد رسائل واتساب + كومنتات</div><span class="t-time">⏱ 15 دقيقة</span></div></div>
+          <div class="task" id="t-mon3" onclick="toggleTask('mon3')"><div class="t-check"></div><div><div class="t-txt">3 ستوريات</div><span class="t-time">⏱ 6 دقيقة</span></div></div>
+          <div class="task" id="t-mon4" onclick="toggleTask('mon4')"><div class="t-check"></div><div><div class="t-txt">خدمة كليان (إذا عندك)</div><span class="t-time">⏱ 30 دقيقة للواحد</span></div></div>
+        </div>
+      </div>
+
+      <div class="day-card" id="day-tue">
+        <div class="day-head" onclick="toggleDay('day-tue')">
+          <div class="day-head-right">
+            <span class="day-name">الثلاثاء</span><span class="day-sub">بعد 8 ليلاً</span>
+            <span class="day-done-count" id="cnt-tue"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dbadge db-mon">~1h</span><span class="day-toggle">▼</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="task" id="t-tue1" onclick="toggleTask('tue1')"><div class="t-check"></div><div><div class="t-txt">مونتاج فيديو واحد</div><span class="t-time">⏱ 30 دقيقة</span></div></div>
+          <div class="task" id="t-tue2" onclick="toggleTask('tue2')"><div class="t-check"></div><div><div class="t-txt">رد رسائل واتساب + كومنتات</div><span class="t-time">⏱ 15 دقيقة</span></div></div>
+          <div class="task" id="t-tue3" onclick="toggleTask('tue3')"><div class="t-check"></div><div><div class="t-txt">3 ستوريات</div><span class="t-time">⏱ 6 دقيقة</span></div></div>
+          <div class="task" id="t-tue4" onclick="toggleTask('tue4')"><div class="t-check"></div><div><div class="t-txt">خدمة كليان (إذا عندك)</div><span class="t-time">⏱ 30 دقيقة للواحد</span></div></div>
+        </div>
+      </div>
+
+      <div class="day-card" id="day-wed">
+        <div class="day-head" onclick="toggleDay('day-wed')">
+          <div class="day-head-right">
+            <span class="day-name">الأربعاء</span><span class="day-sub">بعد 8 ليلاً</span>
+            <span class="day-done-count" id="cnt-wed"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dbadge db-mon">~1h</span><span class="day-toggle">▼</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="task" id="t-wed1" onclick="toggleTask('wed1')"><div class="t-check"></div><div><div class="t-txt">مونتاج فيديو واحد</div><span class="t-time">⏱ 30 دقيقة</span></div></div>
+          <div class="task" id="t-wed2" onclick="toggleTask('wed2')"><div class="t-check"></div><div><div class="t-txt">رد رسائل واتساب + كومنتات</div><span class="t-time">⏱ 15 دقيقة</span></div></div>
+          <div class="task" id="t-wed3" onclick="toggleTask('wed3')"><div class="t-check"></div><div><div class="t-txt">3 ستوريات</div><span class="t-time">⏱ 6 دقيقة</span></div></div>
+          <div class="task" id="t-wed4" onclick="toggleTask('wed4')"><div class="t-check"></div><div><div class="t-txt">خدمة كليان (إذا عندك)</div><span class="t-time">⏱ 30 دقيقة للواحد</span></div></div>
+        </div>
+      </div>
+
+      <div class="day-card" id="day-thu">
+        <div class="day-head" onclick="toggleDay('day-thu')">
+          <div class="day-head-right">
+            <span class="day-name">الخميس</span><span class="day-sub">بعد 8 ليلاً</span>
+            <span class="day-done-count" id="cnt-thu"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dbadge db-mon">~1h</span><span class="day-toggle">▼</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="task" id="t-thu1" onclick="toggleTask('thu1')"><div class="t-check"></div><div><div class="t-txt">مونتاج فيديو واحد</div><span class="t-time">⏱ 30 دقيقة</span></div></div>
+          <div class="task" id="t-thu2" onclick="toggleTask('thu2')"><div class="t-check"></div><div><div class="t-txt">رد رسائل واتساب + كومنتات</div><span class="t-time">⏱ 15 دقيقة</span></div></div>
+          <div class="task" id="t-thu3" onclick="toggleTask('thu3')"><div class="t-check"></div><div><div class="t-txt">3 ستوريات</div><span class="t-time">⏱ 6 دقيقة</span></div></div>
+          <div class="task" id="t-thu4" onclick="toggleTask('thu4')"><div class="t-check"></div><div><div class="t-txt">خدمة كليان (إذا عندك)</div><span class="t-time">⏱ 30 دقيقة للواحد</span></div></div>
+        </div>
+      </div>
+
+      <!-- FRIDAY -->
+      <div class="day-card special-fri" id="day-fri">
+        <div class="day-head" onclick="toggleDay('day-fri')">
+          <div class="day-head-right">
+            <span class="day-name">الجمعة</span><span class="day-sub">بعد 8 ليلاً</span>
+            <span class="day-done-count" id="cnt-fri"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="dbadge db-fri">🎁 Giveaway</span><span class="day-toggle">▼</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="task" id="t-fri1" onclick="toggleTask('fri1')"><div class="t-check"></div><div><div class="t-txt">مونتاج فيديو واحد</div><span class="t-time">⏱ 30 دقيقة</span></div></div>
+          <div class="task" id="t-fri2" onclick="toggleTask('fri2')"><div class="t-check"></div><div><div class="t-txt"><span class="t-tag tag-imp">مهم</span>نشر إعلان Giveaway في كل المنصات</div><span class="t-time">⏱ 20 دقيقة</span></div></div>
+          <div class="task" id="t-fri3" onclick="toggleTask('fri3')"><div class="t-check"></div><div><div class="t-txt">تذكير بالباك في قناة واتساب</div><span class="t-time">رسالة واحدة — بدون سعر</span></div></div>
+          <div class="task" id="t-fri4" onclick="toggleTask('fri4')"><div class="t-check"></div><div><div class="t-txt">3 ستوريات</div><span class="t-time">⏱ 6 دقيقة</span></div></div>
+        </div>
+      </div>
+
+    </div>
+    <button class="reset-btn" onclick="resetWeek()">🔄 بداية أسبوع جديد</button>
+  </div>
+
+  <!-- ═══ PAGE: CALC ═══ -->
+  <div class="page" id="page-calc">
+    <div class="ph">
+      <div class="badge">💰 الحاسبة</div>
+      <h1>تتبع <span>البيعات</span></h1>
+      <p>اضغط على الباك بعد كل بيعة</p>
+    </div>
+    <div class="calc-card">
+      <h3>🎯 وصلت لشحال؟ وشحال باقي؟</h3>
+      <div class="calc-packs">
+        <div class="calc-pack" onclick="addSale(100)">
+          <span class="cp-price">100</span>
+          <div class="cp-name">درهم — أساسي</div>
+          <button class="cp-add">+ بعت واحد</button>
+        </div>
+        <div class="calc-pack" onclick="addSale(300)">
+          <span class="cp-price">300</span>
+          <div class="cp-name">درهم — متوسط</div>
+          <button class="cp-add">+ بعت واحد</button>
+        </div>
+        <div class="calc-pack" onclick="addSale(600)">
+          <span class="cp-price">600</span>
+          <div class="cp-name">درهم — كامل</div>
+          <button class="cp-add">+ بعت واحد</button>
+        </div>
+      </div>
+      <div class="calc-result">
+        <h4>التقدم نحو 100,000 درهم</h4>
+        <div class="cb-label"><span>وصلت</span><span id="earnedPct" style="color:var(--green);font-weight:700">0%</span></div>
+        <div class="cb-track"><div class="cb-fill" id="earnedBar" style="width:0%"></div></div>
+        <div class="calc-total">
+          <div>
+            <div style="font-size:10px;color:var(--muted);margin-bottom:2px">وصلت</div>
+            <div class="earned-amount" id="earnedTotal">0 درهم</div>
+          </div>
+          <div>
+            <div class="remaining-lbl">باقي</div>
+            <div class="remaining-amount"><span id="remainingTotal">100,000</span> درهم</div>
+          </div>
+        </div>
+        <div class="calc-history" id="calcHistory"></div>
+        <button class="calc-reset" onclick="resetCalc()">🗑️ مسح كل البيعات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: STATS ═══ -->
+  <div class="page" id="page-stats">
+    <div class="ph">
+      <div class="badge">📊 الإحصائيات</div>
+      <h1>تتبع <span>تقدمك</span></h1>
+      <p>اضغط على أي رقم باش تعدله</p>
+    </div>
+    <div class="stats" style="margin-bottom:20px">
+      <div class="stat s1" onclick="openModal('videos','كم فيديو نشرت؟')">
+        <div style="font-size:20px;margin-bottom:4px">🎬</div>
+        <span class="stat-n" id="s2-videos">0</span>
+        <span class="stat-l">فيديو منشور</span>
+        <div class="stat-hint">اضغط للتعديل</div>
+      </div>
+      <div class="stat s2" onclick="openModal('packs','كم باك بعت؟')">
+        <div style="font-size:20px;margin-bottom:4px">📦</div>
+        <span class="stat-n" id="s2-packs">0</span>
+        <span class="stat-l">باك مباع</span>
+        <div class="stat-hint">اضغط للتعديل</div>
+      </div>
+      <div class="stat s3" onclick="openModal('followers','كم متابع جديد؟')">
+        <div style="font-size:20px;margin-bottom:4px">👥</div>
+        <span class="stat-n" id="s2-followers">0</span>
+        <span class="stat-l">متابع جديد</span>
+        <div class="stat-hint">اضغط للتعديل</div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:13px;font-weight:700;color:var(--muted2)">الأسبوع الحالي</span>
+        <span style="font-size:28px;font-weight:900;color:var(--accent)" id="s2-week">1</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;">
+        <span style="color:var(--muted2)">المهام المنجزة هذا الأسبوع</span>
+        <span style="color:var(--accent);font-weight:700" id="s2-prog">0 / 0</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="s2-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: SYSTEM ═══ -->
+  <div class="page" id="page-system">
+    <div class="ph">
+      <div class="badge">🤖 النظام التلقائي</div>
+      <h1>من <span>DM</span> لحد الدفع</h1>
+      <p>أنت ما تدخلش غير لمرحلة الدفع فقط</p>
+    </div>
+    <div class="sec">📱 ManyChat — Instagram + Facebook</div>
+    <div class="flow-card">
+      <h3>ملي يكتب DM في الكومنتار</h3>
+      <div class="flow-steps">
+        <div class="fs"><div class="fs-num">1</div><div class="fs-body"><strong>Trigger — كلمة DM</strong><p>حط: DM + dm + Dm — يشتغل مع Instagram و Facebook معاً</p></div></div>
+        <div class="fs"><div class="fs-num">2</div><div class="fs-body"><strong>رد في الكومنتار (عام)</strong><div class="msg-box">شكراً 👋 راسلتك في DM دابا ✅</div></div></div>
+        <div class="fs"><div class="fs-num">3</div><div class="fs-body"><strong>DM تلقائي فوري</strong><div class="msg-box">السلام عليكم 👋
+بغيتي تشوف كيفاش ناس حقيقيين كيربحو من Dailymotion؟
+دخل لقناتنا وشوف النتائج بعينيك 👇
+[رابط قناة واتساب]</div></div></div>
+      </div>
+    </div>
+    <div class="sec">💬 respond.io — واتساب</div>
+    <div class="flow-card">
+      <h3>ملي يراسلك في واتساب بعد القناة</h3>
+      <div class="flow-steps">
+        <div class="fs"><div class="fs-num">1</div><div class="fs-body"><strong>رسالة تلقائية فورية</strong><div class="msg-box">السلام عليكم 👋
+شكراً على تواصلك!
+عندي 3 عروض — جاوب بالرقم اللي يناسبك:
+
+1️⃣ حساب Dailymotion = 100 درهم
+2️⃣ حساب + 100 فيديو + كورس = 300 درهم
+3️⃣ حساب + 500 فيديو + كورس = 600 درهم</div></div></div>
+        <div class="fs"><div class="fs-num">2</div><div class="fs-body"><strong>ملي يكتب 1</strong><div class="msg-box">✅ حساب Dailymotion جاهز خلال 24 ساعة
+💰 التمن: 100 درهم
+كتب "جاهز" باش نكملو معاك</div></div></div>
+        <div class="fs"><div class="fs-num">3</div><div class="fs-body"><strong>ملي يكتب 2</strong><div class="msg-box">🔥 خيار زوين!
+✅ حساب Dailymotion
+✅ 100 فيديو جاهزين
+✅ كورس طريقة النشر
+💰 التمن: 300 درهم
+كتب "جاهز" باش نكملو معاك</div></div></div>
+        <div class="fs"><div class="fs-num">4</div><div class="fs-body"><strong>ملي يكتب 3</strong><div class="msg-box">💪 هاد الخيار هو الأقوى!
+✅ حساب Dailymotion
+✅ 500 فيديو = 500 يوم محتوى
+✅ كورس طريقة النشر
+💰 التمن: 600 درهم
+كتب "جاهز" باش نكملو معاك</div></div></div>
+        <div class="fs"><div class="fs-num">5</div><div class="fs-body"><strong>ملي يكتب "جاهز" — أنت تدخل 👋</strong><p>respond.io يعطيك notification — أنت فقط تشرح طريقة الدفع</p></div></div>
+      </div>
+    </div>
+    <div class="sec">🛠️ الأدوات</div>
+    <div class="sys-grid">
+      <div class="sys-card"><h3>📅 Buffer</h3><ul>
+        <li>جدول كل الأسبوع يوم الأحد</li>
+        <li>Instagram + TikTok + YouTube + Facebook</li>
+        <li>أحسن وقت: 12 ظهراً أو 8 ليلاً</li>
+        <li>فرق 30 دقيقة بين كل منصة</li>
+      </ul></div>
+      <div class="sys-card"><h3>🤖 ManyChat</h3><ul>
+        <li>يشتغل مع Instagram + Facebook</li>
+        <li>DM في الكومنتار → رابط القناة</li>
+        <li>حط: DM + dm + Dm كـ keywords</li>
+        <li>تلقائي 24/7 بدون تدخلك</li>
+      </ul></div>
+      <div class="sys-card"><h3>💬 respond.io</h3><ul>
+        <li>يشتغل مع واتساب بيزنس</li>
+        <li>يرد تلقائي على 1/2/3</li>
+        <li>يعطيك notification ملي يقول "جاهز"</li>
+        <li>مجاني في البداية</li>
+      </ul></div>
+      <div class="sys-card"><h3>📱 قناة واتساب</h3><ul>
+        <li>نتائج كلايان أسبوعياً</li>
+        <li>إعلان Giveaway كل جمعة</li>
+        <li>تذكير بالباك مرة في الأسبوع</li>
+        <li>هي اللي تبني الثقة</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: PACKS ═══ -->
+  <div class="page" id="page-packs">
+    <div class="ph">
+      <div class="badge">💰 العروض</div>
+      <h1>الباكات <span>الثلاثة</span></h1>
+      <p>خدمة قانونية 100% — بعيدة على المنافسة</p>
+    </div>
+    <div class="packs-grid">
+      <div class="pack-card">
+        <div class="pack-top">
+          <span class="pack-price">100 <span>درهم</span></span>
+          <div class="pack-name">الباك الأساسي</div>
+        </div>
+        <div class="pack-feats">
+          <div class="feat">إنشاء حساب Dailymotion</div>
+          <div class="feat">إعداد الحساب كامل</div>
+          <div class="feat">جاهز خلال 24 ساعة</div>
+        </div>
+      </div>
+      <div class="pack-card pop">
+        <div class="pack-top">
+          <div class="pop-badge">⭐ الأكثر طلباً</div>
+          <span class="pack-price">300 <span>درهم</span></span>
+          <div class="pack-name">الباك المتوسط</div>
+        </div>
+        <div class="pack-feats">
+          <div class="feat">إنشاء حساب Dailymotion</div>
+          <div class="feat">100 فيديو جاهز للنشر</div>
+          <div class="feat">كورس طريقة النشر الصحيحة</div>
+          <div class="feat">100 يوم محتوى جاهز</div>
+        </div>
+      </div>
+      <div class="pack-card">
+        <div class="pack-top">
+          <span class="pack-price">600 <span>درهم</span></span>
+          <div class="pack-name">الباك الكامل</div>
+        </div>
+        <div class="pack-feats">
+          <div class="feat">إنشاء حساب Dailymotion</div>
+          <div class="feat">500 فيديو جاهز للنشر</div>
+          <div class="feat">كورس طريقة النشر الصحيحة</div>
+          <div class="feat">500 يوم محتوى جاهز</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: GIVEAWAY ═══ -->
+  <div class="page" id="page-giveaway">
+    <div class="ph">
+      <div class="badge">🎁 كل جمعة</div>
+      <h1>Giveaway <span>500 درهم</span></h1>
+      <p>السلاح الأقوى في البداية</p>
+    </div>
+    <div class="gw-hero">
+      <div class="gw-amount">500 <span>درهم</span></div>
+      <p>كل جمعة — Live — فائز حقيقي</p>
+    </div>
+    <div class="sec">📋 شروط المشاركة</div>
+    <div class="gw-steps">
+      <div class="gw-step"><span class="gw-n">1</span><div class="gw-t">متابعة الحساب</div></div>
+      <div class="gw-step"><span class="gw-n">2</span><div class="gw-t">تاغ صاحبين في الكومنتار</div></div>
+      <div class="gw-step"><span class="gw-n">3</span><div class="gw-t">شارك في Story</div></div>
+      <div class="gw-step"><span class="gw-n">🔴</span><div class="gw-t">Live الجمعة — إعلان الفائز</div></div>
+    </div>
+    <div class="sec">📸 3 ستوريات يومية — 6 دقيقة فقط</div>
+    <div class="story-grid">
+      <div class="story-card">
+        <span class="s-num">1️⃣</span>
+        <div class="s-title">ستوري الفيديو</div>
+        <div class="s-desc">سكرينشوت من الفيديو ديال اليوم + "شوف الفيديو كامل في البيو"</div>
+        <span class="s-time">⏱ 2 دقيقة</span>
+      </div>
+      <div class="story-card">
+        <span class="s-num">2️⃣</span>
+        <div class="s-title">ستوري النتائج</div>
+        <div class="s-desc">سكرينشوت نتيجة كليان أو مشاهدات — هاد هو اللي يبيع</div>
+        <span class="s-time">⏱ 2 دقيقة</span>
+      </div>
+      <div class="story-card">
+        <span class="s-num">3️⃣</span>
+        <div class="s-title">ستوري الباك</div>
+        <div class="s-desc">"باك جاهز — راسلني باش تعرف التفاصيل" — ما تحطش التمن</div>
+        <span class="s-time">⏱ 2 دقيقة</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+const GOAL = 100000;
+const SYNC_URL = 'https://script.google.com/macros/s/AKfycbySxdvBxwGyxuzgqA1TISDDKwOxI0LnnXRsKSlh5OCNtGksTOwoS3l8_ov7IqoIQTg/exec';
+
+// ── state ──────────────────────────────────────────────────────
+let state = {};
+let saveTimer = null;
+
+function g(k,d){ return state[k]!==undefined ? state[k] : d; }
+
+async function loadFromCloud(){
+  try {
+    const r = await fetch(SYNC_URL);
+    const data = await r.json();
+    state = data || {};
+  } catch(e) {
+    state = {};
+  }
+}
+
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try {
+      await fetch(SYNC_URL, {
+        method:'POST',
+        body: JSON.stringify(state),
+        headers:{'Content-Type':'application/json'},
+        mode:'no-cors'
+      });
+    } catch(e){}
+  }, 800);
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+const PAGES = ['week','calc','stats','system','packs','giveaway'];
+function showPage(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active', PAGES[i]===id));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='stats') syncStats();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ── DAYS TOGGLE ───────────────────────────────────────────────
+let openDays = g('openDays',{sat:true});
+function toggleDay(id){
+  const card=document.getElementById(id);
+  const dayKey=id.replace('day-','');
+  openDays[dayKey]=!openDays[dayKey];
+  card.classList.toggle('open',!!openDays[dayKey]);
+  state.openDays=openDays; save();
+}
+// init open state
+Object.keys(openDays).forEach(k=>{
+  if(openDays[k]) document.getElementById('day-'+k)?.classList.add('open');
+});
+
+// ── TASKS ─────────────────────────────────────────────────────
+const DAY_TASKS = {
+  sat:['sat1','sat2'],
+  sun:['sun1','sun2','sun3','sun4'],
+  mon:['mon1','mon2','mon3','mon4'],
+  tue:['tue1','tue2','tue3','tue4'],
+  wed:['wed1','wed2','wed3','wed4'],
+  thu:['thu1','thu2','thu3','thu4'],
+  fri:['fri1','fri2','fri3','fri4'],
+};
+let doneMap = g('doneMap',{});
+
+function toggleTask(id){
+  doneMap[id]=!doneMap[id];
+  const el=document.getElementById('t-'+id);
+  if(el) el.classList.toggle('done',!!doneMap[id]);
+  state.doneMap=doneMap; save();
+  updateProgress();
+}
+
+function updateProgress(){
+  const all=Object.values(DAY_TASKS).flat();
+  const done=all.filter(id=>doneMap[id]).length;
+  const pct=all.length>0?(done/all.length*100):0;
+  document.getElementById('progLabel').textContent=`المهام: ${done} / ${all.length}`;
+  document.getElementById('barFill').style.width=pct+'%';
+  // day counters
+  Object.entries(DAY_TASKS).forEach(([day,tasks])=>{
+    const d=tasks.filter(t=>doneMap[t]).length;
+    const el=document.getElementById('cnt-'+day);
+    if(el) el.textContent = d>0 ? `${d}/${tasks.length} ✓` : '';
+  });
+  // stats page
+  syncStats();
+}
+
+// init task states
+Object.keys(doneMap).forEach(id=>{
+  const el=document.getElementById('t-'+id);
+  if(el&&doneMap[id]) el.classList.add('done');
+});
+
+// ── STATS ─────────────────────────────────────────────────────
+let sv=g('videos',0), sp=g('packs',0), sf=g('followers',0), sw=g('week',1);
+document.getElementById('s-videos').textContent=sv;
+document.getElementById('s-packs').textContent=sp;
+document.getElementById('s-followers').textContent=sf;
+document.getElementById('weekNum').textContent=sw;
+
+function syncStats(){
+  document.getElementById('s2-videos').textContent=sv;
+  document.getElementById('s2-packs').textContent=sp;
+  document.getElementById('s2-followers').textContent=sf;
+  document.getElementById('s2-week').textContent=sw;
+  const all=Object.values(DAY_TASKS).flat();
+  const done=all.filter(id=>doneMap[id]).length;
+  const pct=all.length>0?(done/all.length*100):0;
+  document.getElementById('s2-prog').textContent=`${done} / ${all.length}`;
+  document.getElementById('s2-bar').style.width=pct+'%';
+}
+
+// ── MODAL EDIT ────────────────────────────────────────────────
+let editingKey='';
+function openModal(key,lbl){
+  editingKey=key;
+  document.getElementById('modalLabel').textContent=lbl;
+  document.getElementById('modalInput').value = key==='videos'?sv:key==='packs'?sp:sf;
+  document.getElementById('modalBg').classList.add('show');
+  setTimeout(()=>document.getElementById('modalInput').focus(),100);
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
+function confirmModal(){
+  const n=parseInt(document.getElementById('modalInput').value);
+  if(!isNaN(n)&&n>=0){
+    if(editingKey==='videos'){ sv=n; state.videos=n; document.getElementById('s-videos').textContent=n; }
+    if(editingKey==='packs')  { sp=n; state.packs=n;  document.getElementById('s-packs').textContent=n; }
+    if(editingKey==='followers'){ sf=n; state.followers=n; document.getElementById('s-followers').textContent=n; }
+    save(); syncStats(); toast('تم التحديث ✅');
+  }
+  closeModal();
+}
+document.getElementById('modalInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') confirmModal();
+  if(e.key==='Escape') closeModal();
+});
+document.getElementById('modalBg').addEventListener('click',e=>{
+  if(e.target===document.getElementById('modalBg')) closeModal();
+});
+
+// ── SALES ─────────────────────────────────────────────────────
+let sales=g('sales',[]);
+
+function addSale(amount){
+  const now=new Date();
+  const label=`${now.getDate()}/${now.getMonth()+1} — ${amount} درهم`;
+  sales.push({amount,label,id:Date.now()});
+  state.sales=sales; save(); renderCalc();
+  toast(`+${amount} درهم تم تسجيلها ✅`);
+}
+
+function deleteSale(id){
+  sales=sales.filter(s=>s.id!==id);
+  state.sales=sales; save(); renderCalc();
+}
+
+function resetCalc(){
+  if(confirm('مسح كل البيعات؟')){ sales=[]; state.sales=[]; save(); renderCalc(); }
+}
+
+function renderCalc(){
+  const total=sales.reduce((s,x)=>s+x.amount,0);
+  const pct=Math.min((total/GOAL)*100,100);
+  const rem=Math.max(GOAL-total,0);
+  document.getElementById('earnedPct').textContent=pct.toFixed(1)+'%';
+  document.getElementById('earnedBar').style.width=pct+'%';
+  document.getElementById('earnedTotal').textContent=total.toLocaleString()+' درهم';
+  document.getElementById('remainingTotal').textContent=rem.toLocaleString();
+  const hist=document.getElementById('calcHistory');
+  hist.innerHTML=[...sales].reverse().map(s=>`
+    <div class="hist-item">
+      <span style="color:var(--muted2)">${s.label}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="hi-price">+${s.amount} درهم</span>
+        <button class="hist-del" onclick="deleteSale(${s.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── RESET WEEK ────────────────────────────────────────────────
+function resetWeek(){
+  if(confirm('بداية أسبوع جديد؟ غيتمسح المهام فقط')){
+    sw++; state.week=sw;
+    doneMap={}; state.doneMap={};
+    sv=0;sp=0;sf=0;
+    state.videos=0;state.packs=0;state.followers=0;
+    document.querySelectorAll('.task.done').forEach(e=>e.classList.remove('done'));
+    document.getElementById('s-videos').textContent=0;
+    document.getElementById('s-packs').textContent=0;
+    document.getElementById('s-followers').textContent=0;
+    document.getElementById('weekNum').textContent=sw;
+    save(); updateProgress();
+    toast(`الأسبوع ${sw} — بالتوفيق! 🔥`);
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+(async ()=>{
+  document.body.insertAdjacentHTML('afterbegin',
+    '<div id="loader" style="position:fixed;inset:0;background:#07090f;display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:12px">' +
+    '<div style="font-size:30px">🔄</div>' +
+    '<div style="color:#00e5ff;font-size:14px;font-weight:700">جاري التحميل...</div>' +
+    '</div>');
+  await loadFromCloud();
+  sv=g('videos',0); sp=g('packs',0); sf=g('followers',0); sw=g('week',1);
+  doneMap=g('doneMap',{}); sales=g('sales',[]); openDays=g('openDays',{sat:true});
+  Object.keys(openDays).forEach(k=>{
+    if(openDays[k]) document.getElementById('day-'+k)?.classList.add('open');
+  });
+  Object.keys(doneMap).forEach(id=>{
+    const el=document.getElementById('t-'+id);
+    if(el&&doneMap[id]) el.classList.add('done');
+  });
+  document.getElementById('s-videos').textContent=sv;
+  document.getElementById('s-packs').textContent=sp;
+  document.getElementById('s-followers').textContent=sf;
+  document.getElementById('weekNum').textContent=sw;
+  updateProgress(); renderCalc();
+  document.getElementById('loader').remove();
+})();
+</script>
+</body>
+</html>
